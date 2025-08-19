@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trisha JKT48 — Fansite</title>
+  <meta name="description" content="Website aplikasi fans untuk Trisha JKT48: profil, jadwal, galeri, dan papan pesan fans." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>💗</text></svg>">
+  <style>
+    :root{
+      --bg:#0f0f14; --card:#141421; --soft:#1b1b2e; --text:#eaeaf2; --sub:#bdbddb; --brand:#ff4da6; --brand-2:#8a5cff; --ok:#2dd4bf; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji";background:var(--bg);color:var(--text);}
+    a{color:inherit}
+    .container{max-width:1100px;margin:0 auto;padding:0 16px}
+    header{position:sticky;top:0;z-index:40;background:rgba(15,15,20,.72);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .nav{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:12px 0}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
+    .brand .badge{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 6px 18px rgba(255,77,166,.35)}
+    .brand span{font-size:18px}
+    .nav-actions{display:flex;gap:10px;align-items:center}
+    .btn{border:0;border-radius:12px;padding:10px 14px;background:var(--soft);color:var(--text);cursor:pointer;font-weight:600}
+    .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 10px 20px rgba(138,92,255,.25);}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.1)}
+    .toggle{width:44px;height:28px;border-radius:999px;background:var(--soft);display:flex;align-items:center;padding:3px}
+    .dot{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#fff,#ddd);transform:translateX(0);transition:transform .25s ease}
+    .toggle.active .dot{transform:translateX(16px)}
+
+    /* Hero */
+    .hero{position:relative;overflow:hidden;background:radial-gradient(1200px 600px at 20% -20%,rgba(255,77,166,.25),transparent 60%),radial-gradient(1000px 500px at 100% 0,rgba(138,92,255,.25),transparent 55%);}
+    .hero .inner{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;padding:42px 0}
+    .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;color:var(--sub);font-weight:600}
+    .title{font-size:46px;line-height:1.04;margin:12px 0 8px}
+    .lead{color:var(--sub);max-width:55ch}
+    .cta{display:flex;gap:10px;margin-top:14px}
+    .stats{display:flex;gap:18px;margin-top:14px;color:#dcdcf3}
+    .stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);padding:10px 12px;border-radius:12px}
+
+    /* Card grid */
+    .section{padding:36px 0}
+    .section h2{margin:0 0 12px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{grid-column:span 12;background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px}
+    .card.shadow{box-shadow:0 10px 40px rgba(0,0,0,.35)}
+
+    /* Profile */
+    .profile{display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:center}
+    .avatar{width:140px;height:140px;border-radius:16px;background:#212134;object-fit:cover;border:1px solid rgba(255,255,255,.08)}
+    .k{color:var(--sub)}
+
+    /* Schedule */
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+    .pill{padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);cursor:pointer}
+    .pill.active{background:linear-gradient(135deg,rgba(255,77,166,.18),rgba(138,92,255,.18));border-color:transparent}
+    .schedule{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .event{display:flex;gap:12px;padding:12px;border-radius:14px;background:#191927;border:1px solid rgba(255,255,255,.06)}
+    .event .date{min-width:70px;text-align:center}
+    .event .date .d{font-size:22px;font-weight:800}
+    .event .date .m{color:var(--sub)}
+
+    /* Gallery */
+    .carousel{position:relative}
+    .track{display:flex;gap:12px;overflow:auto;scroll-behavior:smooth;padding-bottom:4px}
+    .track::-webkit-scrollbar{height:10px}
+    .track::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:999px}
+    .ph{width:260px;height:340px;background:#222338;border-radius:16px;border:1px solid rgba(255,255,255,.08);object-fit:cover}
+    .ctrl{position:absolute;inset:0;pointer-events:none}
+    .ctrl button{pointer-events:auto;position:absolute;top:45%;transform:translateY(-50%);border:0;background:rgba(20,20,35,.7);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);width:42px;height:42px;border-radius:12px;cursor:pointer}
+    .ctrl .prev{left:-12px}
+    .ctrl .next{right:-12px}
+
+    /* Fanboard */
+    .fanboard{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .fan-card{background:#191927;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px}
+    .fan-card .meta{display:flex;justify-content:space-between;color:var(--sub);font-size:12px;margin-top:6px}
+
+    /* Footer */
+    footer{padding:32px 0;color:var(--sub)}
+
+    /* Floating hearts */
+    .heart{position:fixed;pointer-events:none;animation:float 1.2s ease-out forwards}
+    @keyframes float{0%{transform:translateY(0) scale(.8);opacity:.9}100%{transform:translateY(-100px) scale(1.4);opacity:0}}
+
+    /* Starfield bg */
+    .stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,rgba(255,255,255,.6),transparent 50%),radial-gradient(1.8px 1.8px at 50% 70%,rgba(255,255,255,.5),transparent 50%),radial-gradient(1.6px 1.6px at 80% 20%,rgba(255,255,255,.5),transparent 50%);opacity:.6}
+
+    /* Responsive */
+    @media (max-width: 920px){
+      .hero .inner{grid-template-columns:1fr}
+      .profile{grid-template-columns:100px 1fr}
+      .schedule{grid-template-columns:1fr}
+      .fanboard{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="badge">🎀</div>
+        <span>Trisha JKT48 — Fansite</span>
+<!-- ===== HAMBURGER MENU ===== -->
+<style>
+  .hamburger {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 28px;
+    background: var(--box-bg, #222); /* sama kayak warna box lain */
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 1001;
+  }
+  .side-menu {
+    position: fixed;
+    top: 0;
+    left: -250px;
+    width: 220px;
+    height: 100%;
+    background: var(--box-bg, #222);
+    box-shadow: 2px 0 6px rgba(0,0,0,0.3);
+    transition: left 0.3s ease;
+    z-index: 1000;
+    padding-top: 60px;
+    display: flex;
+    flex-direction: column;
+  }
+  .side-menu a {
+    padding: 12px 20px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .side-menu a:hover {
+    background: rgba(255,255,255,0.1);
+  }
+  .side-menu.open {
+    left: 0;
+  }
+  .overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    z-index: 999;
+  }
+  .overlay.show { display: block; }
+</style>
+
+<button id="menuToggle" class="hamburger">☰</button>
+<nav id="sideMenu" class="side-menu">
+  <a href="#profil">Profil</a>
+  <a href="#sosmed">Sosial Media</a>
+  <a href="#jadwal">Jadwal</a>
+  <a href="#galeri">Galeri</a>
+  <a href="#video">Video Favorit</a>
+  <a href="#fanboard">Fanboard</a>
+</nav>
+<div id="overlay" class="overlay"></div>
+      </div>
+      <div class="nav-actions">
+        <a href="#fanboard" class="btn ghost">Tulis Pesan 💬</a>
+        <a href="#sosmed" class="btn primary">Follow</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="stars" aria-hidden="true"></div>
+      <div class="container inner">
+        <div>
+          <div class="chip">✨ Fansite Jazzlyn Trisha</div>
+          <h1 class="title">Trisha JKT48</h1>
+          <p class="lead">Profil singkat, jadwal, galeri, dan papan pesan dari fans untuk Trisha. Semuanya dalam satu halaman, ringan dan responsif.</p>
+          <div class="cta"></div>
+          <div class="stats">
+            <div class="stat">🗓️ Event Tersimpan: <strong id="savedCount">0</strong></div>
+          </div>
+        </div>
+        <div>
+          <img class="avatar" id="heroImg" alt="Foto Trisha (placeholder)" src="trisha1.jpg" />
+          <img class="avatar" id="heroImg" alt="Foto Trisha (placeholder)" src="foto5.jpg" />
+        </div>
+      </div>
+    </section>
+
+<!-- Musik autoplay -->
+<audio id="bg-music" autoplay loop>
+  <source src="lagu.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Tombol Musik -->
+<button id="music-toggle">🔊</button>
+
+<style>
+  #music-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #ff69b4;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: background 0.3s;
+  }
+  #music-toggle:hover {
+    background: #ff1493;
+  }
+</style>
+
+<!-- ===== PROFILE ===== -->
+<section class="section" id="profil">
+  <div class="container grid">
+    <article class="card shadow hidden" style="grid-column:span 12">
+      <h2>Profil Singkat</h2>
+      <p>Trisha adalah member JKT48 generasi XX (isi sesuai info terbaru). 
+      Dikenal dengan pesona panggung yang ceria dan interaksi hangat dengan fans.</p>
+      <ul>
+        <li>Tanggal lahir: —</li>
+        <li>Asal: —</li>
+        <li>Kesukaan: musik, dance, warna pink/ungu</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<style>
+  /* animasi scroll */
+  .hidden {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s ease-out;
+  }
+  .show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+
+<!-- ===== SOSMED ETALASE ===== -->
+<section class="section hidden" id="sosmed">
+  <div class="container">
+    <h2 class="text-center">Sosial Media Trisha</h2>
+    <div class="grid-sosmed">
+      
+      <!-- Instagram -->
+      <a href="https://www.instagram.com/jkt48.trisha/" target="_blank" class="sosmed-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="Instagram">
+        <p>Instagram</p>
+      </a>
+      
+      <!-- X (Twitter) -->
+      <a href="https://x.com/JTrisha_JKT48" target="_blank" class="sosmed-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/5969/5969020.png" alt="X">
+        <p>X (Twitter)</p>
+      </a>
+      
+      <!-- TikTok -->
+      <a href="https://www.tiktok.com/@jkt48.trisha" target="_blank" class="sosmed-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png" alt="TikTok">
+        <p>TikTok</p>
+      </a>
+      
+      <!-- Showroom -->
+      <a href="https://www.showroom-live.com/r/JKT48_Trisha" target="_blank" class="sosmed-card">
+        <img src="foto5.png" alt="Showroom">
+        <p>Showroom</p>
+      </a>
+      
+      <!-- Threads -->
+      <a href="https://www.threads.net/@jkt48.trisha" target="_blank" class="sosmed-card">
+        <img src="foto7.png" alt="Threads">
+        <p>Threads</p>
+      </a>
+
+      <!-- IDN Live -->
+      <a href="https://www.idn.app/jkt48_trisha" target="_blank" class="sosmed-card">
+        <img src="foto6.png" alt="IDN Live">
+        <p>IDN Live</p>
+      </a>
+
+      <!-- JKT48 Official -->
+      <a href="https://jkt48.com/member/detail/id/284?lang=id" target="_blank" class="sosmed-card">
+        <img src="foto8.png" alt="JKT48">
+        <p>JKT48</p>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .grid-sosmed {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+.sosmed-card {
+  text-align: center;
+  background: #1e293b; /* sama kayak box lain */
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  padding: 15px;
+  transition: transform 0.2s;
+  text-decoration: none;
+  color: #f1f5f9;
+}
+  .sosmed-card img {
+    width: 80px;
+    height: auto;
+    margin-bottom: 10px;
+  }
+  .sosmed-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+  }
+  .sosmed-card p {
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .dark-mode .sosmed-card {
+    background: #1e293b;
+    color: #f1f5f9;
+  }
+  .dark-mode .sosmed-card p {
+    color: #f1f5f9;
+  }
+</style>
+
+<!-- ===== SCHEDULE ===== -->
+<section class="section hidden" id="jadwal">
+  <div class="container">
+    <h2>Jadwal & Event</h2>
+    <div class="toolbar" id="filterBar">
+      <button class="pill active" data-filter="all">Semua</button>
+      <button class="pill" data-filter="theater">Theater</button>
+      <button class="pill" data-filter="video-call">Video Call</button>
+      <button class="pill" data-filter="meetgreet">Meet & Greet</button>
+      <button class="pill" data-filter="onoffair">On & Off Air</button>
+    </div>
+
+<div class="event" data-id="evt1" data-type="theater">
+  <div class="date">
+    <span>22</span>
+    <small>Agu</small>
+  </div>
+  <div class="info">
+    <h4>Setlist Pajama Drive · JKT48 Theater</h4>
+    <p>19.00 WIB</p>
+    <div class="k">
+      <button class="btn ghost save" data-id="evt1">Tersimpan ✅</button>
+        <div>
+          <img class="avatar" id="heroImg" alt="Foto Trisha (placeholder)" src="pajama-drive.jpg" />
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="event" data-id="evt2" data-type="theater">
+  <div class="date">
+    <span>23</span>
+    <small>Agu</small>
+  </div>
+  <div class="info">
+    <h4>Setlist Cara Meminum Ramune · JKT48 Theater</h4>
+    <p>19.00 WIB</p>
+    <div class="k">
+      <button class="btn ghost save" data-id="evt2">Tersimpan ✅</button>
+       <div>
+          <img class="avatar" id="heroImg" alt="Foto Trisha (placeholder)" src="ramune.jpg" />
+        </div>
+    </div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SAVED EVENTS ===== -->
+<section class="section hidden">
+  <div class="container">
+    <h2>Event Tersimpan (<span id="savedCount">0</span>)</h2>
+    <div id="saved-events" class="schedule"></div>
+  </div>
+</section>
+
+    <!-- GALLERY / CAROUSEL -->
+    <section class="section hidden" id="galeri">
+      <div class="container">
+        <h2>Galeri</h2>
+        <div class="carousel">
+          <div class="track" id="track">
+  <a href="foto1.jpg" data-lightbox="galeri">
+    <img class="ph" src="foto1.jpg" alt="Trisha 1 (placeholder)"/>
+  </a>
+  <a href="foto2.jpg" data-lightbox="galeri">
+    <img class="ph" src="foto2.jpg" alt="Trisha 2 (placeholder)"/>
+  </a>
+  <a href="foto3.jpg" data-lightbox="galeri">
+    <img class="ph" src="foto3.jpg" alt="Trisha 3 (placeholder)"/>
+  </a>
+  <a href="foto4.jpg" data-lightbox="galeri">
+    <img class="ph" src="foto4.jpg" alt="Trisha 4 (placeholder)"/>
+  </a>
+</div>
+          <div class="ctrl">
+            <button class="prev" aria-label="Sebelumnya" id="prev">⟨</button>
+            <button class="next" aria-label="Berikutnya" id="next">⟩</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEDIA -->
+<section class="section hidden" id="video">
+  <div class="container">
+    <h2>Video Favorit</h2>
+    <div class="slider">
+      <div class="slider-wrapper">
+        <!-- Video 1 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/osOtCl1QfZw/hqdefault.jpg" alt="Video 1">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 2 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/vBgoWEzdYQ0/hqdefault.jpg" alt="Video 2">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 3 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/FzEQFvYyQIs/hqdefault.jpg" alt="Video 3">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 4 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/BWYWAFG0kDs/hqdefault.jpg" alt="Video 4">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 5 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/mroU8dfVlP0/hqdefault.jpg" alt="Video 5">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 6 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/Ztg79dr34n4/hqdefault.jpg" alt="Video 6">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 7 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/TwbCMtqCL2k/hqdefault.jpg" alt="Video 7">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 8 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/KV7OJLiMu6g/hqdefault.jpg" alt="Video 8">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 9 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/yzfHyMB5nn4/hqdefault.jpg" alt="Video 9">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 10 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/t8E0ta8w49M/hqdefault.jpg" alt="Video 10">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 11 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/bbDjkGD_f84/hqdefault.jpg" alt="Video 11">
+          <div class="play-overlay">▶</div>
+        </div>
+        <!-- Video 12 -->
+        <div class="video-card">
+          <img class="thumb" src="https://img.youtube.com/vi/t9HJrE_HpXw/hqdefault.jpg" alt="Video 12">
+          <div class="play-overlay">▶</div>
+        </div>
+      </div>
+      <button class="prev-btn">‹</button>
+      <button class="next-btn">›</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.slider {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  margin-bottom: 24px;
+}
+.slider-wrapper {
+  display: flex;
+  transition: transform 0.4s ease;
+}
+.video-card {
+  min-width: 100%;
+  position: relative;
+  cursor: pointer;
+}
+.thumb {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+}
+.play-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 50px;
+  color: white;
+  background: rgba(0, 0, 0, 0.5);
+  width: 70px;
+  height: 70px;
+  line-height: 70px;
+  text-align: center;
+  border-radius: 50%;
+}
+.prev-btn, .next-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  border: none;
+  font-size: 24px;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.prev-btn { left: 10px; }
+.next-btn { right: 10px; }
+</style>
+
+<script>
+const wrapper = document.querySelector('.slider-wrapper');
+const cards = Array.from(wrapper.children);
+const prevBtn = document.querySelector('.prev-btn');
+const nextBtn = document.querySelector('.next-btn');
+let idx = 0;
+
+function updateSlide() {
+  wrapper.style.transform = `translateX(-${idx * 100}%)`;
+}
+
+nextBtn.addEventListener('click', () => {
+  idx = (idx + 1) % cards.length;
+  updateSlide();
+});
+prevBtn.addEventListener('click', () => {
+  idx = (idx - 1 + cards.length) % cards.length;
+  updateSlide();
+});
+
+cards.forEach((card, i) => {
+  card.addEventListener('click', () => {
+    const videoIds = ["osOtCl1QfZw","vBgoWEzdYQ0","FzEQFvYyQIs","BWYWAFG0kDs","mroU8dfVlP0","Ztg79dr34n4","TwbCMtqCL2k","KV7OJLiMu6g","yzfHyMB5nn4","t8E0ta8w49M","bbDjkGD_f84","t9HJrE_HpXw"];
+    card.innerHTML = `
+      <iframe src="https://www.youtube.com/embed/${videoIds[i]}?autoplay=1"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              style="width: 100%; height: 360px; border-radius: 14px;">
+      </iframe>`;
+  });
+});
+</script>
+
+    <!-- FANBOARD -->
+    <section class="section hidden" id="fanboard">
+      <div class="container">
+        <h2>Papan Pesan Fans 💌</h2>
+        <form id="fanForm" class="card" style="margin-bottom:12px">
+          <label>Nama (opsional)
+            <input id="fanName" type="text" placeholder="cth. Rasya" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0f0f17;color:var(--text)">
+          </label>
+          <label style="display:block;margin-top:10px">Pesan
+            <textarea id="fanMsg" rows="3" placeholder="Tulis dukunganmu untuk Trisha…" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0f0f17;color:var(--text)"></textarea>
+          </label>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+            <button class="btn primary" type="submit">Kirim</button>
+            <button class="btn ghost" type="button" id="clearBoard">Hapus Semua</button>
+          </div>
+        </form>
+        <div class="fanboard" id="fanList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div>© <span id="year"></span> Fansite of Trisha - Dibuat oleh: Rasya Syawal.</div>
+      <div class="k">Hak cipta media milik pemilik masing-masing.</div>
+    </div>
+  </footer>
+
+<script>
+  // ===== Utilities =====
+  const $ = (s,root=document)=> root.querySelector(s);
+  const $$ = (s,root=document)=> [...root.querySelectorAll(s)];
+  const store = {
+    get(k,fall){try{return JSON.parse(localStorage.getItem(k)) ?? fall}catch{return fall}},
+    set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+  }
+
+  // ===== Floating Hearts =====
+  function spawnHeart(x,y){
+    const el=document.createElement('div');
+    el.className='heart';
+    el.style.left=x+'px';
+    el.style.top=y+'px';
+    el.textContent='💗';
+    el.style.fontSize=(Math.random()*14+18)+'px';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1200);
+  }
+
+// ===== Schedule filter & save =====
+const SAVED_KEY = 'trisha_saved_events';
+const saved = new Set(store.get(SAVED_KEY, []));
+
+function updateSavedCounters(){
+  // update semua elemen yang (kebetulan) pakai id "savedCount" (bisa lebih dari satu)
+  $$('[id="savedCount"]').forEach(el => el.textContent = saved.size);
+}
+
+function renderSavedEvents(){
+  const savedContainer = $('#saved-events');
+  if(!savedContainer){ updateSavedCounters(); return; }
+
+  savedContainer.innerHTML = '';
+
+  // buang ID yang sudah tidak ada di jadwal utama
+  Array.from(saved).forEach(id => {
+    if(!document.querySelector(`.save[data-id="${id}"]`)) saved.delete(id);
+  });
+
+  // tampilkan daftar tersimpan
+  saved.forEach(id => {
+    const original = document.querySelector(`.save[data-id="${id}"]`)?.closest('.event');
+    if(!original) return;
+    const clone = original.cloneNode(true);
+
+    // tombol di daftar tersimpan = Hapus
+    const btn = clone.querySelector('.save');
+    if(btn){
+      btn.textContent = 'Hapus ❌';
+      btn.addEventListener('click', () => {
+        saved.delete(id);
+        store.set(SAVED_KEY, [...saved]);
+        const origBtn = document.querySelector(`.save[data-id="${id}"]`);
+        if(origBtn) origBtn.textContent = 'Simpan';
+        renderSavedEvents();
+      });
+    }
+
+    savedContainer.appendChild(clone);
+  });
+
+  store.set(SAVED_KEY, [...saved]);
+  updateSavedCounters();
+}
+
+// inisialisasi tombol simpan di jadwal utama
+$$('.save').forEach(btn => {
+  const id = btn.dataset.id;
+  if(saved.has(id)) btn.textContent = 'Tersimpan ✅';
+  btn.addEventListener('click', () => {
+    if(saved.has(id)){ saved.delete(id); btn.textContent = 'Simpan'; }
+    else { saved.add(id); btn.textContent = 'Tersimpan ✅'; }
+    store.set(SAVED_KEY, [...saved]);
+    renderSavedEvents();
+  });
+});
+
+// filter bar
+$('#filterBar').addEventListener('click', e => {
+  const b = e.target.closest('.pill'); if(!b) return;
+  $$('.pill').forEach(p => p.classList.remove('active'));
+  b.classList.add('active');
+  const f = b.dataset.filter;
+  $$('.event').forEach(ev => {
+    ev.style.display = (f === 'all' || ev.dataset.type === f) ? 'flex' : 'none';
+  });
+});
+
+// render awal
+renderSavedEvents();
+
+  // ===== Carousel controls =====
+  const track = $('#track');
+  $('#prev').onclick=()=>track.scrollBy({left:-300,behavior:'smooth'});
+  $('#next').onclick=()=>track.scrollBy({left: 300,behavior:'smooth'});
+
+  // ===== Fanboard =====
+  const LIST_KEY='trisha_fanboard_v1';
+  const listEl = $('#fanList');
+  function renderFanboard(){
+    const data = store.get(LIST_KEY,[]);
+    listEl.innerHTML='';
+    data.forEach(({name,msg,time,likes},i)=>{
+      const card=document.createElement('div'); card.className='fan-card';
+      card.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start">
+        <div>
+          <strong>${name||'Anon'}</strong>
+          <p style="margin:4px 0 0">${msg}</p>
+        </div>
+        <button class="btn" data-like="${i}">💗 ${likes||0}</button>
+      </div>
+      <div class="meta"><span>${new Date(time).toLocaleString()}</span><button class="btn ghost" data-del="${i}">Hapus</button></div>`;
+      listEl.appendChild(card);
+    });
+  }
+  renderFanboard();
+
+  $('#fanForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=$('#fanName').value.trim();
+    const msg=$('#fanMsg').value.trim();
+    if(!msg){ alert('Pesan masih kosong.'); return; }
+    const data=store.get(LIST_KEY,[]);
+    data.unshift({name,msg,time:Date.now(),likes:0});
+    store.set(LIST_KEY,data);
+    $('#fanMsg').value=''; renderFanboard();
+    spawnHeart(innerWidth-60, innerHeight-60);
+  });
+
+  $('#clearBoard').addEventListener('click',()=>{
+    if(confirm('Hapus semua pesan?')){ store.set(LIST_KEY,[]); renderFanboard(); }
+  });
+
+  listEl.addEventListener('click',e=>{
+    const likeBtn = e.target.closest('[data-like]');
+    const delBtn = e.target.closest('[data-del]');
+    const data=store.get(LIST_KEY,[]);
+    if(likeBtn){ const i=+likeBtn.dataset.like; data[i].likes=(data[i].likes||0)+1; store.set(LIST_KEY,data); renderFanboard(); }
+    if(delBtn){ const i=+delBtn.dataset.del; if(confirm('Hapus pesan ini?')){ data.splice(i,1); store.set(LIST_KEY,data); renderFanboard(); }}
+  });
+
+  // ===== Year =====
+  $('#year').textContent = new Date().getFullYear();
+
+// ===== Musik Toggle =====
+  const music = document.getElementById("bg-music");
+  const toggleBtn = document.getElementById("music-toggle");
+
+  toggleBtn.addEventListener("click", () => {
+    if (music.muted || music.paused) {
+      music.muted = false;
+      music.play();
+      toggleBtn.textContent = "🔊";
+    } else {
+      music.muted = true;
+      toggleBtn.textContent = "🔇";
+    }
+  });
+
+  // ===== Scroll Animation =====
+  const hiddenEls = document.querySelectorAll(".hidden");
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("show");
+      } else {
+        entry.target.classList.remove("show"); // biar animasi bisa muncul lagi tiap scroll
+      }
+    });
+  }, { threshold: 0.2 });
+
+  hiddenEls.forEach((el) => observer.observe(el));
+
+  // ===== HAMBURGER =====
+  (function(){
+    const toggle = document.getElementById('menuToggle');
+    const sideMenu = document.getElementById('sideMenu');
+    const overlay = document.getElementById('overlay');
+    const links = sideMenu.querySelectorAll('a');
+
+    function closeMenu(){
+      sideMenu.classList.remove('open');
+      overlay.classList.remove('show');
+    }
+
+    toggle.onclick = ()=>{
+      sideMenu.classList.toggle('open');
+      overlay.classList.toggle('show');
+    };
+    overlay.onclick = closeMenu;
+
+    links.forEach(link=>{
+      link.onclick = ()=>closeMenu(); // langsung nutup kalau klik link
+    });
+  })();
+</script>
+</body>
+</html>
